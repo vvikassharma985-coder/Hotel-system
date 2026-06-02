@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hotel Reservation</title>
+<style>
+    body {
+  font-family: Arial;
+  background: #f4f4f4;
+  text-align: center;
+}
+
+.container {
+  width: 400px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+input, select, button {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+}
+
+button {
+  background: #28a745;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #218838;
+}
+
+.booking-card {
+  background: #eee;
+  padding: 10px;
+  margin: 10px 0;
+}
+</style>
+</head>
+<body>
+
+<h1>🏨 Hotel Reservation System</h1>
+
+<div class="container">
+  <form id="bookingForm">
+    <input type="text" id="name" placeholder="Full Name" required>
+    <input type="email" id="email" placeholder="Email" required>
+    <input type="text" id="phone" placeholder="Phone" required>
+
+    <select id="roomType">
+      <option value="Single">Single Room</option>
+      <option value="Double">Double Room</option>
+      <option value="Suite">Suite</option>
+    </select>
+
+    <label>Check In</label>
+    <input type="date" id="checkIn" required>
+
+    <label>Check Out</label>
+    <input type="date" id="checkOut" required>
+
+    <input type="number" id="guests" placeholder="Guests" required>
+
+    <button type="submit">Book Now</button>
+  </form>
+
+  <h2>All Bookings</h2>
+  <div id="bookings"></div>
+</div>
+
+<script>
+ const form = document.getElementById("bookingForm");
+const bookingsDiv = document.getElementById("bookings");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const booking = {
+    name: document.getElementById("name").value,
+    email: document.getElementById("email").value,
+    phone: document.getElementById("phone").value,
+    roomType: document.getElementById("roomType").value,
+    checkIn: document.getElementById("checkIn").value,
+    checkOut: document.getElementById("checkOut").value,
+    guests: document.getElementById("guests").value
+  };
+
+  await fetch("/api/book", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(booking)
+  });
+
+  form.reset();
+  loadBookings();
+});
+
+async function loadBookings() {
+  const res = await fetch("/api/bookings");
+  const data = await res.json();
+
+  bookingsDiv.innerHTML = "";
+
+  data.forEach(b => {
+    bookingsDiv.innerHTML += `
+      <div class="booking-card">
+        <p><strong>${b.name}</strong> (${b.roomType})</p>
+        <p>${new Date(b.checkIn).toDateString()} - ${new Date(b.checkOut).toDateString()}</p>
+        <button onclick="deleteBooking('${b._id}')">Cancel</button>
+      </div>
+    `;
+  });
+}
+
+async function deleteBooking(id) {
+  await fetch(`/api/bookings/${id}`, { method: "DELETE" });
+  loadBookings();
+}
+
+loadBookings();   
+</script>
+</body>
+</html>
